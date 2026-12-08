@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — GeMiniFm</title>
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="./"><img src="logo.jpg" alt=""><span>Admin GeMiniFm<small>Kelulusan promo dan iklan</small></span></a></div></header>
+<main>
+  <div class="card" id="login" style="max-width:440px">
+    <label for="tok">Token DJ (sama dengan DJ_TOKEN)</label>
+    <input id="tok" type="password" autocomplete="off">
+    <button class="btn" id="go" style="margin-top:14px;width:100%">Masuk</button>
+    <div id="lerr"></div>
+  </div>
+  <div id="panel" hidden>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h1 style="flex:1">Menunggu kelulusan</h1><button class="btn ghost sm" id="out">Keluar</button></div>
+    <div id="msg"></div>
+    <h2>Lagu baru</h2><div id="pp" class="grid"></div>
+    <h2>Iklan</h2><div id="pa" class="grid"></div>
+    <h2>Sedang dipaparkan</h2><div id="live" class="grid"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
