@@ -148,7 +148,7 @@ public final class OnAirWatcher {
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_radio)
-                .setContentTitle("DJ " + name + " ON AIR")
+                .setContentTitle("DJ " + name + " Tengah On Air")
                 .setContentText("Jom dengar siaran langsung GeMiniFm sekarang!")
                 .setAutoCancel(true)
                 .setContentIntent(pi);
