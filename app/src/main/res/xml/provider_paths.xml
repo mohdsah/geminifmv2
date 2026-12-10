@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-path
-        name="external_files"
-        path="."/>
+    <!-- Hanya folder muat turun kemas kini milik app ini -->
+    <external-files-path
+        name="updates"
+        path="Download/"/>
 </paths>

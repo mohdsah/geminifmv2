@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "1032976592938",
+    "firebase_url": "https://geminifm-67dfe-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "geminifm-67dfe",
+    "storage_bucket": "geminifm-67dfe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1032976592938:android:c439ab2b770533bfe11353",
+        "android_client_info": {
+          "package_name": "com.radio.geminifm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjgU5BUo-OP4E_RgSLgyFjfbomxDYBJ8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

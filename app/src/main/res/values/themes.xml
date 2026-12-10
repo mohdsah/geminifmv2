@@ -1,26 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Theme utama app -->
-    <style name="Theme.GeMiniFm"
-        parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#00FF88</item>
-        <item name="colorPrimaryDark">#00CC66</item>
-        <item name="colorAccent">#00FF88</item>
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
+    <style name="Theme.GeMiniFm" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimaryVariant">@color/accent_dark</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorControlNormal">@color/text_secondary</item>
+        <item name="colorControlActivated">@color/accent</item>
+        <item name="android:colorBackground">@color/bg_bottom</item>
+        <item name="android:windowBackground">@color/bg_bottom</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/bg_bottom</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.GeMiniFm.Dialog</item>
     </style>
 
-    <!-- Splash Screen theme -->
-    <style name="Theme.GeMiniFm.Splash"
-        parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#050F05</item>
-        <item name="windowSplashScreenAnimatedIcon">
-            @mipmap/ic_launcher</item>
-        <item name="windowSplashScreenIconBackgroundColor">
-            #0A1A0A</item>
-        <item name="postSplashScreenTheme">
-            @style/Theme.GeMiniFm</item>
+    <style name="ThemeOverlay.GeMiniFm.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorPrimary">@color/accent</item>
+    </style>
+
+    <!-- Splash Screen -->
+    <style name="Theme.GeMiniFm.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bg_bottom</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_geminifm</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/bg_bottom</item>
+        <item name="postSplashScreenTheme">@style/Theme.GeMiniFm</item>
     </style>
 
 </resources>

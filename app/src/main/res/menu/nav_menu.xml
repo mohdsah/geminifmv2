@@ -1,75 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Menu laci. ID dikekalkan: MainActivity.setupDrawer() bergantung padanya. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <group android:checkableBehavior="single">
-
+    <!-- Dengar: item yang sedang dibuka diserlahkan (checkableBehavior single) -->
+    <group
+        android:id="@+id/nav_group_main"
+        android:checkableBehavior="single">
         <item
             android:id="@+id/nav_home"
-            android:icon="@android:drawable/ic_menu_send"
-            android:title="GeMiniFm"/>
-
-        <item
-            android:id="@+id/nav_about"
-            android:icon="@android:drawable/ic_menu_info_details"
-            android:title="About Us"/>
-
+            android:icon="@drawable/ic_home"
+            android:title="Utama"/>
         <item
             android:id="@+id/nav_ai"
-            android:icon="@android:drawable/ic_menu_help"
-            android:title="🤖 AI Assistant"/>
-
+            android:icon="@drawable/ic_chat"
+            android:title="AI Assistant"/>
         <item
             android:id="@+id/nav_equalizer"
-            android:icon="@android:drawable/ic_menu_manage"
-            android:title="🎚 Equalizer"/>
-
+            android:icon="@drawable/ic_equalizer"
+            android:title="Equalizer"/>
+        <item
+            android:id="@+id/nav_offline"
+            android:icon="@drawable/ic_folder"
+            android:title="Mod Offline (MP3)"/>
         <item
             android:id="@+id/nav_sleep"
-            android:icon="@android:drawable/ic_menu_recent_history"
-            android:title="⏰ Sleep Timer"/>
-
+            android:icon="@drawable/ic_moon"
+            android:title="Sleep Timer"/>
     </group>
 
-    <item android:title="Contact Us">
+    <item
+        android:id="@+id/nav_group_app"
+        android:title="Akaun &amp; aplikasi">
         <menu>
             <item
-                android:id="@+id/nav_call"
-                android:icon="@android:drawable/ic_menu_call"
-                android:title="Call Us"/>
+                android:id="@+id/nav_account"
+                android:icon="@drawable/ic_person"
+                android:title="Akaun / Log masuk"/>
             <item
-                android:id="@+id/nav_email"
-                android:icon="@android:drawable/ic_dialog_email"
-                android:title="E-mail"/>
+                android:id="@+id/nav_update"
+                android:icon="@drawable/ic_sync"
+                android:title="Semak Kemas Kini"/>
             <item
-                android:id="@+id/nav_website"
-                android:icon="@android:drawable/ic_menu_myplaces"
-                android:title="Website"/>
+                android:id="@+id/nav_about"
+                android:icon="@drawable/ic_info"
+                android:title="Profil &amp; Versi"/>
         </menu>
     </item>
 
-    <item android:title="Like and Follow Us">
+    <item
+        android:id="@+id/nav_group_contact"
+        android:title="Hubungi kami">
+        <menu>
+            <item
+                android:id="@+id/nav_call"
+                android:icon="@drawable/ic_phone"
+                android:title="Telefon"/>
+            <item
+                android:id="@+id/nav_email"
+                android:icon="@drawable/ic_email"
+                android:title="E-mel"/>
+            <item
+                android:id="@+id/nav_website"
+                android:icon="@drawable/ic_link"
+                android:title="Laman Web"/>
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/nav_group_social"
+        android:title="Ikuti kami">
         <menu>
             <item
                 android:id="@+id/nav_facebook"
-                android:icon="@android:drawable/ic_menu_share"
+                android:icon="@drawable/ic_thumb_up"
                 android:title="Facebook"/>
             <item
                 android:id="@+id/nav_instagram"
-                android:icon="@android:drawable/ic_menu_camera"
+                android:icon="@drawable/ic_camera"
                 android:title="Instagram"/>
         </menu>
     </item>
 
-    <item android:title="">
+    <item
+        android:id="@+id/nav_group_other"
+        android:title="Lain-lain">
         <menu>
             <item
                 android:id="@+id/nav_share"
-                android:icon="@android:drawable/ic_menu_share"
-                android:title="Share App"/>
+                android:icon="@drawable/ic_share"
+                android:title="Kongsi Aplikasi"/>
             <item
                 android:id="@+id/nav_rate"
-                android:icon="@android:drawable/btn_star"
-                android:title="Rate App"/>
+                android:icon="@drawable/ic_star"
+                android:title="Nilai Aplikasi"/>
+            <item
+                android:id="@+id/nav_exit"
+                android:icon="@drawable/ic_power"
+                android:title="Keluar"/>
         </menu>
     </item>
 

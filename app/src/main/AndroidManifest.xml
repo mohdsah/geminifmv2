@@ -4,17 +4,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
 
     <application
-        android:allowBackup="true"
-        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="GeMiniFm"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.GeMiniFm">
 
         <activity
@@ -29,35 +29,40 @@
 
         <activity
             android:name=".MainActivity"
+            android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.GeMiniFm"/>
+            android:screenOrientation="portrait"/>
 
-        <activity
-            android:name=".AboutActivity"
+        <activity android:name=".AboutActivity" android:exported="false"/>
+        <activity android:name=".SlideshowActivity" android:exported="false"
             android:theme="@style/Theme.GeMiniFm"/>
+        <activity android:name=".AiChatActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".OfflineActivity" android:exported="false"/>
+        <activity android:name=".EqualizerActivity" android:exported="false"/>
+        <activity android:name=".LoginActivity" android:exported="false"/>
+        <activity android:name=".ProfileActivity" android:exported="false"/>
 
-        <activity
-            android:name=".AiChatActivity"
-            android:theme="@style/Theme.GeMiniFm"/>
-
-        <activity
-            android:name=".EqualizerActivity"
-            android:theme="@style/Theme.GeMiniFm"/>
+        <service
+            android:name=".OnAirPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
 
         <service
             android:name=".RadioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"/>
 
-        <!-- Widget -->
+        <!-- Widget: butang menghantar arahan terus ke RadioService -->
         <receiver
             android:name=".RadioWidget"
-            android:exported="true"
+            android:exported="false"
             android:label="GeMiniFm Widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="com.radio.geminifm.WIDGET_PLAY"/>
-                <action android:name="com.radio.geminifm.WIDGET_STOP"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

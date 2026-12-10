@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cyan">#00FFD5</color>
-    <color name="bg_dark">#0A0A0A</color>
-    <color name="bg_card">#1A1A1A</color>
-    <color name="text_white">#FFFFFF</color>
-    <color name="text_grey">#888888</color>
-    <color name="text_dark_grey">#444444</color>
+    <!-- Latar: hijau hutan malam (lembut di mata, selari dengan logo) -->
+    <color name="bg_top">#10201B</color>
+    <color name="bg_bottom">#08100D</color>
+    <color name="bg_dark">#08100D</color>
+
+    <!-- Permukaan -->
+    <color name="surface">#13221D</color>
+    <color name="surface_variant">#1B2E27</color>
+    <color name="stroke">#29443A</color>
+
+    <!-- Aksen jed (tenang, bukan neon) -->
+    <color name="accent">#6FDDAB</color>
+    <color name="accent_dark">#3FB483</color>
+    <color name="on_accent">#06150E</color>
+
+    <!-- Teks -->
+    <color name="text_primary">#EDF3EE</color>
+    <color name="text_secondary">#98ADA2</color>
+    <color name="text_tertiary">#6A8075</color>
+
+    <!-- Status -->
+    <color name="warning">#E9B872</color>
+    <color name="danger">#EE8A7C</color>
+
+    <color name="ripple_light">#22FFFFFF</color>
+    <color name="ripple_dark">#33000000</color>
 </resources>

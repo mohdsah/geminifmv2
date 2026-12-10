@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Semua trafik mesti HTTPS, kecuali pelayan strim radio yang hanya menyokong HTTP -->
+    <base-config cleartextTrafficPermitted="false"/>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">151.244.239.228</domain>
+        <domain includeSubdomains="true">duckdns.org</domain>
+    </domain-config>
+</network-security-config>

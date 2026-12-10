@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cahaya lembut di belakang seni album -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="150dp"
+        android:startColor="#446FDDAB"
+        android:centerColor="#146FDDAB"
+        android:endColor="#006FDDAB"/>
+</shape>

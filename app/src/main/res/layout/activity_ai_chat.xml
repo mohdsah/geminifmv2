@@ -1,72 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#050F05">
+    android:fitsSystemWindows="true"
+    android:background="@drawable/bg_main">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.GeMiniFm.Toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="#0A1A0A"/>
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationContentDescription="Kembali"
+        app:title="AI GeMiniFm"/>
 
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="16dp"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none">
 
-        <TextView
-            android:id="@+id/chatHistory"
+        <LinearLayout
+            android:id="@+id/chatList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#DDDDDD"
-            android:textSize="15sp"
-            android:lineSpacingExtra="6dp"/>
-
+            android:orientation="vertical"/>
     </ScrollView>
 
-    <View
+    <HorizontalScrollView
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#1A3A1A"/>
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:overScrollMode="never">
 
-    <!-- Input row lekat bawah -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/chipChange"
+                style="@style/Widget.GeMiniFm.QuickChip"
+                android:text="Tukar lagu ini" />
+
+            <TextView
+                android:id="@+id/chipRequest"
+                style="@style/Widget.GeMiniFm.QuickChip"
+                android:layout_marginStart="8dp"
+                android:text="Request lagu" />
+
+            <TextView
+                android:id="@+id/chipSuggest"
+                style="@style/Widget.GeMiniFm.QuickChip"
+                android:layout_marginStart="8dp"
+                android:text="Cadangkan lagu" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="#0A1A0A"
-        android:padding="10dp"
-        android:gravity="center_vertical">
+        android:gravity="bottom"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp"
+        android:background="@drawable/bg_panel">
 
         <EditText
             android:id="@+id/inputMsg"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Taip mesej..."
-            android:textColor="#FFFFFF"
-            android:background="@drawable/input_bg"
-            android:padding="12dp"
-            android:maxLines="3"
-            android:inputType="textMultiLine"
-            android:textSize="14sp"
-            android:minHeight="48dp"/>
+            android:background="@drawable/bg_input"
+            android:hint="Tanya atau request lagu…"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="4"
+            android:minHeight="52dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_tertiary"
+            android:textSize="15sp"/>
 
         <ImageButton
             android:id="@+id/sendBtn"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:layout_marginStart="8dp"
-            android:background="@drawable/circle_play_green"
-            android:src="@android:drawable/ic_menu_send"
-            android:padding="12dp"/>
-
+            android:background="@drawable/bg_btn_primary"
+            android:src="@drawable/ic_send"
+            android:tint="@color/on_accent"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Hantar"/>
     </LinearLayout>
 
 </LinearLayout>

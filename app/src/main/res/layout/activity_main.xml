@@ -6,165 +6,399 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/gradient_bg">
+        android:orientation="vertical"
+        android:fitsSystemWindows="true"
+        android:background="@drawable/bg_main">
 
-        <!-- Toolbar -->
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.GeMiniFm.Toolbar"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:background="#CC000000"
-            android:elevation="4dp"
-            app:title="📻 GeMiniFm"
-            app:titleTextColor="#00FF88"/>
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIcon="@drawable/ic_menu"
+            app:navigationContentDescription="Buka menu"
+            app:title="GeMiniFm"/>
 
-        <!-- Player centre -->
-        <LinearLayout
+        <!-- Kawasan maklumat: ruang di tengah, boleh skrol pada skrin kecil -->
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@id/toolbar"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingLeft="24dp"
-            android:paddingRight="24dp"
-            android:paddingBottom="32dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
 
-            <!-- Logo -->
-            <FrameLayout
-                android:layout_width="160dp"
-                android:layout_height="160dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="20dp">
 
-                <ImageView
-                    android:layout_width="160dp"
-                    android:layout_height="160dp"
-                    android:background="@drawable/glow_ring_green"
-                    android:layout_gravity="center"/>
+                <FrameLayout
+                    android:layout_width="300dp"
+                    android:layout_height="280dp"
+                    android:background="@drawable/bg_art_glow">
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/logoImg"
-                    android:layout_width="130dp"
-                    android:layout_height="130dp"
-                    android:src="@mipmap/ic_launcher"
-                    android:background="@drawable/circle_bg_green"
-                    android:scaleType="centerCrop"
-                    android:layout_gravity="center"/>
-
-            </FrameLayout>
-
-            <!-- Waveform -->
-            <com.radio.geminifm.WaveformView
-                android:id="@+id/waveformView"
-                android:layout_width="200dp"
-                android:layout_height="40dp"
-                android:layout_marginTop="16dp"/>
-
-            <!-- Nama stesen -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="GeMiniFm"
-                android:textColor="#FFFFFF"
-                android:textSize="26sp"
-                android:textStyle="bold"
-                android:layout_marginTop="12dp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Radio Online Malaysia"
-                android:textColor="#446644"
-                android:textSize="12sp"
-                android:layout_marginTop="4dp"/>
-
-            <!-- Divider -->
-            <View
-                android:layout_width="50dp"
-                android:layout_height="2dp"
-                android:background="#00FF88"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="10dp"/>
-
-            <!-- Status -->
-            <TextView
-                android:id="@+id/statusText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="OFFLINE"
-                android:textColor="#00FF88"
-                android:textSize="13sp"
-                android:textStyle="bold"/>
-
-            <!-- Artist -->
-            <TextView
-                android:id="@+id/artistText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text=""
-                android:textColor="#668866"
-                android:textSize="12sp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:layout_marginTop="4dp"/>
-
-            <!-- Song -->
-            <TextView
-                android:id="@+id/songText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text=""
-                android:textColor="#CCCCCC"
-                android:textSize="13sp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:layout_marginTop="2dp"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"/>
-
-            <!-- Play Button -->
-            <FrameLayout
-                android:layout_width="86dp"
-                android:layout_height="86dp"
-                android:layout_marginTop="28dp">
-
-                <ImageView
-                    android:id="@+id/btnGlow"
-                    android:layout_width="86dp"
-                    android:layout_height="86dp"
-                    android:background="@drawable/glow_ring_green"
+                    android:layout_width="240dp"
+                    android:layout_height="240dp"
                     android:layout_gravity="center"
+                    android:elevation="10dp"
+                    android:src="@drawable/logo_geminifm"
+                    android:scaleType="centerCrop"
+                    android:background="@color/surface"
+                    app:shapeAppearanceOverlay="@style/Shape.Artwork"
+                    app:strokeColor="@color/stroke"
+                    app:strokeWidth="1dp"
+                    android:contentDescription="Seni album"/>
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_chip"
+                    android:drawableStart="@drawable/bg_dot"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/text_secondary"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="BERHENTI"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"/>
+
+                <TextView
+                    android:id="@+id/songText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="GeMiniFm"
+                    android:textColor="@color/text_primary"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="-0.01"/>
+
+                <TextView
+                    android:id="@+id/artistText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="15sp"/>
+
+                <TextView
+                    android:id="@+id/djStatusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_chip"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text=""
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
                     android:visibility="gone"/>
 
+                <TextView
+                    android:id="@+id/slidesButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_chip"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="🖼 Slaid GeMiniFm"
+                    android:textColor="@color/accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/sleepText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:drawableStart="@drawable/ic_moon"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/warning"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/warning"
+                    android:textSize="13sp"
+                    android:visibility="gone"/>
+
+                <!-- Pintasan -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/actionEq"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_action_card"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal"
+                        android:paddingTop="16dp"
+                        android:paddingBottom="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_icon_bubble"
+                            android:padding="11dp"
+                            android:src="@drawable/ic_equalizer"
+                            android:tint="@color/accent"
+                            android:importantForAccessibility="no"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Equalizer"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/actionOffline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_action_card"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal"
+                        android:paddingTop="16dp"
+                        android:paddingBottom="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_icon_bubble"
+                            android:padding="11dp"
+                            android:src="@drawable/ic_music_note"
+                            android:tint="@color/accent"
+                            android:importantForAccessibility="no"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Mod Offline"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/actionAi"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_action_card"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal"
+                        android:paddingTop="16dp"
+                        android:paddingBottom="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_icon_bubble"
+                            android:padding="11dp"
+                            android:src="@drawable/ic_chat"
+                            android:tint="@color/accent"
+                            android:importantForAccessibility="no"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Tanya AI"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Panel kawalan: sentiasa kelihatan di bawah -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_panel"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="18dp">
+
+            <com.radio.geminifm.WaveformView
+                android:id="@+id/waveformView"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:importantForAccessibility="no"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center">
+
                 <ImageButton
-                    android:id="@+id/playBtn"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:background="@drawable/circle_play_green"
-                    android:src="@android:drawable/ic_media_play"
-                    android:padding="18dp"
-                    android:layout_gravity="center"
-                    android:elevation="6dp"/>
+                    android:id="@+id/stopBtn"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_btn_round"
+                    android:src="@drawable/ic_stop"
+                    android:padding="16dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Henti radio"/>
 
-            </FrameLayout>
+                <FrameLayout
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginEnd="24dp">
 
+                    <ProgressBar
+                        android:id="@+id/bufferProgress"
+                        style="?android:attr/progressBarStyle"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        android:indeterminateTint="@color/accent"
+                        android:visibility="gone"/>
+
+                    <ImageButton
+                        android:id="@+id/playBtn"
+                        android:layout_width="78dp"
+                        android:layout_height="78dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_btn_primary"
+                        android:src="@drawable/ic_play"
+                        android:tint="@color/on_accent"
+                        android:padding="22dp"
+                        android:scaleType="fitCenter"
+                        android:elevation="4dp"
+                        android:contentDescription="Main"/>
+                </FrameLayout>
+
+                <ImageButton
+                    android:id="@+id/sleepBtn"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_btn_round"
+                    android:src="@drawable/ic_moon"
+                    android:padding="16dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Sleep timer"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_volume_down"
+                    android:tint="@color/text_secondary"
+                    android:importantForAccessibility="no"/>
+
+                <SeekBar
+                    android:id="@+id/volumeSeek"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:progressTint="@color/accent"
+                    android:progressBackgroundTint="@color/stroke"
+                    android:thumbTint="@color/accent"
+                    android:contentDescription="Kelantangan"/>
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_volume_up"
+                    android:tint="@color/text_secondary"
+                    android:importantForAccessibility="no"/>
+            </LinearLayout>
         </LinearLayout>
 
-    </RelativeLayout>
+    </LinearLayout>
 
-    <!-- Navigation Drawer -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
-        android:layout_width="280dp"
+        android:layout_width="304dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#0A1A0A"
+        android:fitsSystemWindows="true"
+        android:background="@color/bg_bottom"
+        app:drawerLayoutCornerSize="28dp"
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/nav_menu"
-        app:itemTextColor="#FFFFFF"
-        app:itemIconTint="#00FF88"/>
+        app:itemTextColor="@color/nav_item_fg"
+        app:itemIconTint="@color/nav_item_icon"
+        app:itemIconSize="22dp"
+        app:itemIconPadding="18dp"
+        app:itemHorizontalPadding="18dp"
+        app:itemVerticalPadding="12dp"
+        app:itemShapeAppearance="@style/Shape.NavItem"
+        app:itemShapeFillColor="@color/nav_item_bg"
+        app:itemShapeInsetStart="12dp"
+        app:itemShapeInsetEnd="12dp"
+        app:itemTextAppearance="@style/TextAppearance.GeMiniFm.NavItem"
+        app:subheaderColor="@color/text_tertiary"
+        app:subheaderTextAppearance="@style/TextAppearance.GeMiniFm.NavSubheader"
+        app:subheaderInsetStart="30dp"
+        app:dividerInsetStart="28dp"
+        app:dividerInsetEnd="28dp"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

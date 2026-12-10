@@ -1,7 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GeMiniFm</string>
-    <string name="open">Open</string>
-    <string name="close">Close</string>
     <string name="widget_description">GeMiniFm Radio Widget</string>
+
+    <!-- Akaun -->
+    <string name="auth_login">Log masuk</string>
+    <string name="auth_register">Daftar akaun</string>
+    <string name="auth_logout">Log keluar</string>
+    <string name="auth_intro">Radio boleh didengar tanpa akaun. Akaun diperlukan untuk AI Assistant dan Equalizer.</string>
+    <string name="auth_name_hint">Nama paparan</string>
+    <string name="auth_email_hint">E-mel</string>
+    <string name="auth_password_hint">Kata laluan</string>
+    <string name="auth_password_hint_new">Kata laluan (sekurang-kurangnya 8 aksara)</string>
+    <string name="auth_no_account">Belum ada akaun? Daftar di sini</string>
+    <string name="auth_have_account">Sudah ada akaun? Log masuk</string>
+    <string name="auth_fill_all">Sila isi semua ruang.</string>
+    <string name="auth_pass_short">Kata laluan mesti sekurang-kurangnya 8 aksara.</string>
+    <string name="auth_wait">Sila tunggu…</string>
+    <string name="auth_required_title">Log masuk diperlukan</string>
+    <string name="auth_required_msg">%1$s hanya untuk pengguna berdaftar. Daftar atau log masuk (percuma).</string>
+    <string name="auth_login_register">Log masuk / Daftar</string>
+    <string name="auth_cancel">Batal</string>
+    <string name="auth_feature_ai">AI Assistant</string>
+    <string name="auth_feature_eq">Equalizer</string>
+    <string name="auth_save_name">Simpan nama</string>
+    <string name="auth_name_short">Nama mesti sekurang-kurangnya 2 aksara.</string>
+    <string name="auth_saved">Disimpan</string>
+    <string name="auth_logged_out">Anda telah log keluar.</string>
+    <string name="auth_delete">Padam akaun</string>
+    <string name="auth_delete_title">Padam akaun?</string>
+    <string name="auth_delete_msg">Akaun anda akan dipadam kekal. Masukkan kata laluan untuk mengesahkan.</string>
+    <string name="auth_delete_confirm">Padam</string>
+    <string name="auth_deleted">Akaun telah dipadam.</string>
 </resources>

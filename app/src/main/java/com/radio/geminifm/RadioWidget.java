@@ -9,126 +9,66 @@ import android.content.Intent;
 import android.os.Build;
 import android.widget.RemoteViews;
 
+/** Widget skrin utama. Semua butang terus menghantar arahan ke RadioService. */
 public class RadioWidget extends AppWidgetProvider {
 
-    static final String ACTION_WIDGET_PLAY =
-        "com.radio.geminifm.WIDGET_PLAY";
-    static final String ACTION_WIDGET_STOP =
-        "com.radio.geminifm.WIDGET_STOP";
-
-    public static boolean isPlaying = false;
-
     @Override
-    public void onUpdate(Context context,
-            AppWidgetManager appWidgetManager,
-            int[] appWidgetIds) {
+    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
-            updateWidget(context, appWidgetManager, id);
+            manager.updateAppWidget(id, build(context));
         }
     }
 
-    static void updateWidget(Context context,
-            AppWidgetManager manager, int widgetId) {
+    public static void updateAll(Context context) {
+        try {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            int[] ids = manager.getAppWidgetIds(new ComponentName(context, RadioWidget.class));
+            if (ids == null || ids.length == 0) return;
+            RemoteViews views = build(context);
+            for (int id : ids) manager.updateAppWidget(id, views);
+        } catch (Exception ignored) {}
+    }
 
-        RemoteViews views = new RemoteViews(
-            context.getPackageName(),
-            R.layout.widget_radio);
+    private static RemoteViews build(Context context) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_radio);
 
-        // Klik logo — buka app
-        Intent openApp = new Intent(context, MainActivity.class);
-        openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent openPending = PendingIntent.getActivity(
-            context, 0, openApp,
-            PendingIntent.FLAG_UPDATE_CURRENT
-                | PendingIntent.FLAG_IMMUTABLE);
+        String state = RadioService.state;
+        boolean active = RadioService.isActiveState(state);
+        boolean running = !RadioService.ST_STOPPED.equals(state);
+
+        // Teks: tajuk lagu jika sedang main, jika tidak status semasa
+        String text = (RadioService.ST_PLAYING.equals(state) && !RadioService.song.isEmpty())
+            ? (RadioService.artist.isEmpty()
+                ? RadioService.song
+                : RadioService.artist + " – " + RadioService.song)
+            : RadioService.statusLabel(state);
+        views.setTextViewText(R.id.widgetStatus, text);
+
+        views.setImageViewResource(R.id.widgetPlayBtn,
+            active ? R.drawable.ic_pause : R.drawable.ic_play);
+        views.setContentDescription(R.id.widgetPlayBtn, active ? "Jeda" : "Main");
+        views.setViewVisibility(R.id.widgetStopBtn,
+            running ? android.view.View.VISIBLE : android.view.View.GONE);
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+
+        Intent toggle = new Intent(context, RadioService.class)
+            .setAction(RadioService.ACTION_TOGGLE);
+        PendingIntent togglePending = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            ? PendingIntent.getForegroundService(context, 10, toggle, flags)
+            : PendingIntent.getService(context, 10, toggle, flags);
+        views.setOnClickPendingIntent(R.id.widgetPlayBtn, togglePending);
+
+        Intent stop = new Intent(context, RadioService.class)
+            .setAction(RadioService.ACTION_STOP);
+        views.setOnClickPendingIntent(R.id.widgetStopBtn,
+            PendingIntent.getService(context, 11, stop, flags));
+
+        Intent open = new Intent(context, MainActivity.class)
+            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         views.setOnClickPendingIntent(R.id.widgetLogo,
-            openPending);
+            PendingIntent.getActivity(context, 12, open, flags));
 
-        // Button Play/Stop
-        if (isPlaying) {
-            views.setImageViewResource(R.id.widgetPlayBtn,
-                android.R.drawable.ic_media_pause);
-            views.setTextViewText(R.id.widgetStatus,
-                "● LIVE");
-
-            Intent stopIntent = new Intent(context,
-                RadioWidget.class);
-            stopIntent.setAction(ACTION_WIDGET_STOP);
-            PendingIntent stopPending =
-                PendingIntent.getBroadcast(
-                    context, 1, stopIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                        | PendingIntent.FLAG_IMMUTABLE);
-            views.setOnClickPendingIntent(
-                R.id.widgetPlayBtn, stopPending);
-
-        } else {
-            views.setImageViewResource(R.id.widgetPlayBtn,
-                android.R.drawable.ic_media_play);
-            views.setTextViewText(R.id.widgetStatus,
-                "OFFLINE");
-
-            Intent playIntent = new Intent(context,
-                RadioWidget.class);
-            playIntent.setAction(ACTION_WIDGET_PLAY);
-            PendingIntent playPending =
-                PendingIntent.getBroadcast(
-                    context, 2, playIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                        | PendingIntent.FLAG_IMMUTABLE);
-            views.setOnClickPendingIntent(
-                R.id.widgetPlayBtn, playPending);
-        }
-
-        manager.updateAppWidget(widgetId, views);
-    }
-
-    @Override
-    public void onReceive(Context context, Intent intent) {
-        super.onReceive(context, intent);
-
-        String action = intent.getAction();
-        if (action == null) return;
-
-        if (action.equals(ACTION_WIDGET_PLAY)) {
-            // Start radio
-            Intent service = new Intent(context,
-                RadioService.class);
-            if (Build.VERSION.SDK_INT
-                    >= Build.VERSION_CODES.O) {
-                context.startForegroundService(service);
-            } else {
-                context.startService(service);
-            }
-            isPlaying = true;
-
-        } else if (action.equals(ACTION_WIDGET_STOP)) {
-            // Stop radio
-            context.stopService(
-                new Intent(context, RadioService.class));
-            isPlaying = false;
-        }
-
-        // Update semua widget
-        AppWidgetManager manager =
-            AppWidgetManager.getInstance(context);
-        ComponentName widget = new ComponentName(
-            context, RadioWidget.class);
-        int[] ids = manager.getAppWidgetIds(widget);
-        onUpdate(context, manager, ids);
-    }
-
-    // Update widget dari luar (MainActivity/RadioService)
-    public static void updateAll(Context context,
-            boolean playing) {
-        isPlaying = playing;
-        AppWidgetManager manager =
-            AppWidgetManager.getInstance(context);
-        ComponentName widget = new ComponentName(
-            context, RadioWidget.class);
-        int[] ids = manager.getAppWidgetIds(widget);
-        for (int id : ids) {
-            updateWidget(context, manager, id);
-        }
+        return views;
     }
 }

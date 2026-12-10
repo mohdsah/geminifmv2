@@ -5,148 +5,207 @@ import android.graphics.BitmapFactory;
 import android.os.Handler;
 import android.os.Looper;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONTokener;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class MetadataFetcher {
+/** Ambil tajuk lagu (JSON status Shoutcast) dan seni album (iTunes). */
+public final class MetadataFetcher {
 
-    public interface MetadataListener {
-        void onMetadataReceived(String title, String artist, Bitmap artwork);
+    public interface StatusCallback {
+        void onStatus(String artist, String title);
     }
 
-    Handler handler = new Handler(Looper.getMainLooper());
-    MetadataListener listener;
-    String statusUrl;
-
-    public MetadataFetcher(String statusUrl, MetadataListener listener) {
-        this.statusUrl = statusUrl;
-        this.listener = listener;
+    public interface ArtworkCallback {
+        void onArtwork(Bitmap bitmap);
     }
 
-    public void fetch() {
-        new Thread(() -> {
+    private static final ExecutorService EXEC = Executors.newFixedThreadPool(2);
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static final Object CACHE_LOCK = new Object();
+    private static String cachedKey = "";
+    private static Bitmap cachedBitmap = null;
+
+    private MetadataFetcher() {}
+
+    // ------------------------------------------------------------------
+
+    /** Tajuk lagu daripada Shoutcast v1 /7.html (medan ke-7 dan seterusnya; tajuk boleh mengandungi koma). */
+    static String parseSevenHtmlTitle(String html) {
+        if (html == null) return "";
+        String t = html.replaceAll("(?is)<[^>]*>", "").trim();
+        String[] f = t.split(",", 7);
+        return f.length >= 7 ? f[6].trim() : "";
+    }
+
+    public static void fetchStatus(String url, StatusCallback cb) {
+        EXEC.execute(() -> {
+            String artist = "";
+            String title = "";
             try {
-                // Fetch JSON status
-                URL url = new URL(statusUrl);
-                HttpURLConnection conn =
-                    (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-
-                BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(conn.getInputStream())
-                );
-
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line);
-                }
-                reader.close();
-
-                String json = sb.toString();
-                String title = parseField(json, "title", "song",
-                    "songtitle");
-                String artist = parseField(json, "artist",
-                    "songtitle", "dj");
-
-                // Fetch artwork dari iTunes API
-                Bitmap artwork = null;
-                if (!title.isEmpty()) {
-                    artwork = fetchArtwork(title, artist);
+                String body = httpGet(url, 5000);
+                String raw;
+                String artistField;
+                if (url.contains("/7.html")) {
+                    // Shoutcast v1: <body>semasa,status,puncak,maks,unik,bitrate,lagu</body>
+                    raw = parseSevenHtmlTitle(body);
+                    artistField = "";
+                } else {
+                    Object root = new JSONTokener(body).nextValue();
+                    raw = firstNonEmpty(root, "songtitle", "title", "song");
+                    artistField = firstNonEmpty(root, "artist");
                 }
 
-                final String finalTitle = title;
-                final String finalArtist = artist;
-                final Bitmap finalArt = artwork;
-
-                handler.post(() -> {
-                    if (listener != null) {
-                        listener.onMetadataReceived(
-                            finalTitle, finalArtist, finalArt);
-                    }
-                });
-
-            } catch (Exception e) {
-                e.printStackTrace();
+                if (artistField.isEmpty() && raw.contains(" - ")) {
+                    String[] p = split(raw);
+                    artist = p[0];
+                    title = p[1];
+                } else {
+                    artist = clean(artistField);
+                    title = clean(raw);
+                }
+            } catch (Exception ignored) {
+                // Status tidak tersedia buat masa ini; cuba lagi pada pusingan seterusnya.
             }
-        }).start();
+            final String a = artist;
+            final String t = title;
+            if (!t.isEmpty()) MAIN.post(() -> cb.onStatus(a, t));
+        });
     }
 
-    private String parseField(String json, String... keys) {
-        for (String key : keys) {
-            String fullKey = "\"" + key + "\":\"";
-            int start = json.indexOf(fullKey);
-            if (start != -1) {
-                start += fullKey.length();
-                int end = json.indexOf("\"", start);
-                if (end != -1) {
-                    String val = json.substring(start, end).trim();
-                    if (!val.isEmpty()) return val;
+    public static void fetchArtwork(String artist, String title, ArtworkCallback cb) {
+        final String key = artist + "|" + title;
+        EXEC.execute(() -> {
+            Bitmap bmp = null;
+            synchronized (CACHE_LOCK) {
+                if (key.equals(cachedKey)) bmp = cachedBitmap;
+            }
+            if (bmp == null) {
+                bmp = downloadArtwork(artist, title);
+                if (bmp != null) {
+                    synchronized (CACHE_LOCK) {
+                        cachedKey = key;
+                        cachedBitmap = bmp;
+                    }
                 }
             }
+            final Bitmap result = bmp;
+            MAIN.post(() -> cb.onArtwork(result));
+        });
+    }
+
+    // ------------------------------------------------------------------
+
+    /** Pecah "Artis - Lagu" kepada {artis, lagu}. Jika tiada pemisah, artis kosong. */
+    public static String[] split(String raw) {
+        String s = clean(raw);
+        int i = s.indexOf(" - ");
+        if (i > 0) {
+            return new String[]{ s.substring(0, i).trim(), s.substring(i + 3).trim() };
+        }
+        return new String[]{ "", s };
+    }
+
+    static String clean(String s) {
+        if (s == null) return "";
+        return s.replace("&amp;", "&")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&apos;", "'")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .trim();
+    }
+
+    private static String firstNonEmpty(Object root, String... keys) {
+        for (String k : keys) {
+            String v = findString(root, k);
+            if (v != null && !v.trim().isEmpty()) return v;
         }
         return "";
     }
 
-    private Bitmap fetchArtwork(String title, String artist) {
-        try {
-            String query = (artist + " " + title)
-                .replace(" ", "+")
-                .replace("&", "");
-
-            String itunesUrl =
-                "https://itunes.apple.com/search?term="
-                + query
-                + "&media=music&limit=1";
-
-            URL url = new URL(itunesUrl);
-            HttpURLConnection conn =
-                (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(5000);
-            conn.setReadTimeout(5000);
-
-            BufferedReader reader = new BufferedReader(
-                new InputStreamReader(conn.getInputStream())
-            );
-
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
+    private static String findString(Object node, String key) {
+        if (node instanceof JSONObject) {
+            JSONObject o = (JSONObject) node;
+            Object direct = o.opt(key);
+            if (direct instanceof String && !((String) direct).trim().isEmpty()) {
+                return (String) direct;
             }
-            reader.close();
-
-            String json = sb.toString();
-            String artKey = "\"artworkUrl100\":\"";
-            int start = json.indexOf(artKey);
-
-            if (start != -1) {
-                start += artKey.length();
-                int end = json.indexOf("\"", start);
-                if (end != -1) {
-                    String artUrl = json.substring(start, end)
-                        .replace("\\/", "/");
-
-                    // Download artwork
-                    URL imgUrl = new URL(artUrl);
-                    HttpURLConnection imgConn =
-                        (HttpURLConnection) imgUrl.openConnection();
-                    imgConn.setConnectTimeout(5000);
-
-                    InputStream is = imgConn.getInputStream();
-                    Bitmap bmp = BitmapFactory.decodeStream(is);
-                    is.close();
-                    return bmp;
-                }
+            Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String r = findString(o.opt(it.next()), key);
+                if (r != null) return r;
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        } else if (node instanceof JSONArray) {
+            JSONArray arr = (JSONArray) node;
+            for (int i = 0; i < arr.length(); i++) {
+                String r = findString(arr.opt(i), key);
+                if (r != null) return r;
+            }
         }
         return null;
+    }
+
+    private static Bitmap downloadArtwork(String artist, String title) {
+        try {
+            String term = (artist + " " + title).trim();
+            String api = "https://itunes.apple.com/search?term="
+                + URLEncoder.encode(term, "UTF-8")
+                + "&media=music&entity=song&limit=1";
+
+            JSONObject json = new JSONObject(httpGet(api, 5000));
+            JSONArray results = json.optJSONArray("results");
+            if (results == null || results.length() == 0) return null;
+
+            String artUrl = results.getJSONObject(0).optString("artworkUrl100", "");
+            if (artUrl.isEmpty()) return null;
+            artUrl = artUrl.replace("100x100bb", "600x600bb");
+
+            HttpURLConnection conn = (HttpURLConnection) new URL(artUrl).openConnection();
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(8000);
+            try {
+                if (conn.getResponseCode() != 200) return null;
+                try (InputStream is = conn.getInputStream()) {
+                    return BitmapFactory.decodeStream(is);
+                }
+            } finally {
+                conn.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String httpGet(String urlStr, int timeoutMs) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+        conn.setConnectTimeout(timeoutMs);
+        conn.setReadTimeout(timeoutMs);
+        try {
+            if (conn.getResponseCode() != 200) throw new Exception("HTTP " + conn.getResponseCode());
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader r = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                char[] buf = new char[2048];
+                int n;
+                while ((n = r.read(buf)) != -1 && sb.length() < 65536) sb.append(buf, 0, n);
+            }
+            return sb.toString();
+        } finally {
+            conn.disconnect();
+        }
     }
 }
