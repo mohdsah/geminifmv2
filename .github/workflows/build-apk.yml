@@ -36,6 +36,7 @@ jobs:
           ./gradlew $TASK --no-daemon
           mkdir -p dist
           cp app/build/outputs/apk/$OUT/*.apk "dist/GeMiniFm-b${{ github.run_number }}-$OUT.apk"
+          cp "dist/GeMiniFm-b${{ github.run_number }}-$OUT.apk" dist/GeMiniFm.apk
       - uses: actions/upload-artifact@v4
         with:
           name: GeMiniFm-APK-b${{ github.run_number }}
