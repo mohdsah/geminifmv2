@@ -1,0 +1,47 @@
+name: Bina APK GeMiniFm
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Kunci tandatangan (jika ada rahsia GitHub)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PW: ${{ secrets.KEYSTORE_PW }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PW" "$KEY_ALIAS" "$KEYSTORE_PW" > release.properties
+            echo "TASK=assembleRelease" >> $GITHUB_ENV
+            echo "OUT=release" >> $GITHUB_ENV
+          else
+            echo "TASK=assembleDebug" >> $GITHUB_ENV
+            echo "OUT=debug" >> $GITHUB_ENV
+          fi
+      - name: Bina APK
+        run: |
+          chmod +x gradlew
+          ./gradlew $TASK --no-daemon
+          mkdir -p dist
+          cp app/build/outputs/apk/$OUT/*.apk "dist/GeMiniFm-b${{ github.run_number }}-$OUT.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeMiniFm-APK-b${{ github.run_number }}
+          path: dist/*.apk
+      - name: Terbit ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "b${{ github.run_number }}" dist/*.apk --title "GeMiniFm build ${{ github.run_number }}" --notes "Dibina automatik oleh GitHub Actions ($OUT)" --latest
