@@ -4,7 +4,7 @@ class Stmt {
   bind(...a) { this.args = a; return this; }
   async all() { return { results: this.db.prepare(this.sql).all(...this.args).map(r => ({ ...r })) }; }
   async first() { const r = this.db.prepare(this.sql).get(...this.args); return r ? { ...r } : null; }
-  async run() { this.db.prepare(this.sql).run(...this.args); return { success: true }; }
+  async run() { const r = this.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }
 }
 export class D1 {
   constructor() { this.db = new DatabaseSync(':memory:'); }
