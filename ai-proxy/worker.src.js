@@ -1322,9 +1322,52 @@ async function handleWeb(request, env, path) {
 const SERVER_ROUTES = { '/admin/server/status': ['GET', '/status'], '/admin/server/listeners': ['GET', '/listeners'], '/admin/server/logs': ['GET', '/logs'],
   '/admin/server/kick': ['POST', '/kick'], '/admin/server/kill-source': ['POST', '/kill-source'], '/admin/server/restart': ['POST', '/restart'] };
 
+async function scV1(env, route, request, json, clip) {
+  const base = String(env.SC_URL || 'http://151.244.239.228:8002').replace(/\/+$/, '');
+  const call = async (q) => {
+    const res = await fetch(base + '/admin.cgi?pass=' + encodeURIComponent(env.SC_ADMIN_PASS) + '&' + q, { headers: { 'user-agent': 'Mozilla/5.0 (GeMiniFm admin)' }, signal: AbortSignal.timeout(15000) });
+    if (res.status === 401 || res.status === 403) throw new Error('Kata laluan admin Shoutcast salah.');
+    return await res.text();
+  };
+  const tag = (x, n) => { const m = x.match(new RegExp('<' + n + '>([\\s\\S]*?)</' + n + '>', 'i')); return m ? m[1].trim() : ''; };
+  const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
+  try {
+    if (route[1] === '/status') {
+      const x = await call('mode=viewxml');
+      if (!/<SHOUTCASTSERVER/i.test(x)) return json({ error: 'Jawapan Shoutcast tidak dikenali. Semak kata laluan admin.' }, 502);
+      const live = tag(x, 'STREAMSTATUS') === '1';
+      return json({ service: 'active', system: {}, stream: { live, listeners: parseInt(tag(x, 'CURRENTLISTENERS'), 10) || 0, peak: parseInt(tag(x, 'PEAKLISTENERS'), 10) || 0, title: dec(tag(x, 'SONGTITLE')), bitrate: parseInt(tag(x, 'BITRATE'), 10) || 0, name: dec(tag(x, 'SERVERTITLE')) } });
+    }
+    if (route[1] === '/listeners') {
+      const x = await call('mode=viewxml');
+      const items = [];
+      for (const m of x.matchAll(/<LISTENER>([\s\S]*?)<\/LISTENER>/gi)) {
+        items.push({ ip: tag(m[1], 'HOSTNAME'), seconds: parseInt(tag(m[1], 'CONNECTTIME'), 10) || 0, agent: dec(tag(m[1], 'USERAGENT')).slice(0, 80) });
+      }
+      return json({ items: items.slice(0, 200) });
+    }
+    if (route[1] === '/kick') {
+      let b = {};
+      try { b = await request.json(); } catch {}
+      const ip = clip(b.ip, 45);
+      if (!/^[0-9a-fA-F.:]{3,45}$/.test(ip)) return json({ error: 'IP tidak sah.' }, 400);
+      await call('mode=kickdst&kickdst=' + encodeURIComponent(ip));
+      return json({ ok: true });
+    }
+    if (route[1] === '/kill-source') {
+      await call('mode=kicksrc');
+      return json({ ok: true });
+    }
+    return json({ error: 'Tidak disokong dalam mod Shoutcast v1 langsung (perlukan ejen VPS).' }, 501);
+  } catch (e) {
+    return json({ error: e && e.message && e.message.indexOf('Shoutcast') >= 0 ? e.message : 'Server radio tidak dapat dihubungi. Semak VPS dihidupkan.' }, 502);
+  }
+}
+
 async function serverControl(request, env, path) {
   const route = SERVER_ROUTES[path];
   if (!route || route[0] !== request.method) return json({ error: 'Not found' }, 404);
+  if (!String(env.VPS_URL || '').trim() && !env.VPS_TOKEN && env.SC_ADMIN_PASS) return await scV1(env, route, request, json, clip);
   const base = String(env.VPS_URL || '').trim().replace(/\/+$/, '');
   if (!base || !env.VPS_TOKEN) return json({ error: 'Server radio belum disambung (tetapkan VPS_URL dan VPS_TOKEN pada Worker).', code: 'vps_missing' }, 501);
   if (!base.startsWith('https://')) return json({ error: 'VPS_URL mesti https://' }, 500);

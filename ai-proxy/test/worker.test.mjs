@@ -703,6 +703,23 @@ let pendingId;
   ok('server: kick hantar IP sahaja', k.status === 200 && seen[1].init.body === JSON.stringify({ ip: '1.2.3.4' }));
   ok('server: laluan tidak dikenali 404', (await call('/admin/server/shell', { body: {}, headers: A })).status === 404);
   ok('server: kaedah salah 404', (await call('/admin/server/restart', { method: 'GET', headers: A })).status === 404);
+  {
+    const urls = [];
+    const p2 = globalThis.fetch;
+    globalThis.fetch = async (u) => { if (String(u).includes('admin.cgi')) { urls.push(String(u)); return new Response('<SHOUTCASTSERVER><CURRENTLISTENERS>2</CURRENTLISTENERS><PEAKLISTENERS>9</PEAKLISTENERS><STREAMSTATUS>1</STREAMSTATUS><BITRATE>128</BITRATE><SONGTITLE>A &amp; B</SONGTITLE><SERVERTITLE>GeMiniFm</SERVERTITLE><LISTENERS><LISTENER><HOSTNAME>1.2.3.4</HOSTNAME><CONNECTTIME>120</CONNECTTIME><USERAGENT>VLC</USERAGENT></LISTENER><LISTENER><HOSTNAME>5.6.7.8</HOSTNAME><CONNECTTIME>60</CONNECTTIME><USERAGENT>X</USERAGENT></LISTENER></LISTENERS></SHOUTCASTSERVER>', { status: 200 }); } return p2(u); };
+    delete env.VPS_URL; delete env.VPS_TOKEN; env.SC_ADMIN_PASS = 'p w';
+    const s1 = await call('/admin/server/status', { method: 'GET', headers: A });
+    ok('server v1: status', s1.status === 200 && s1.json.stream.live === true && s1.json.stream.listeners === 2 && s1.json.stream.title === 'A & B' && urls[0].includes('pass=p%20w') && urls[0].includes('mode=viewxml'), JSON.stringify(s1.json));
+    const l1 = await call('/admin/server/listeners', { method: 'GET', headers: A });
+    ok('server v1: senarai pendengar', l1.json.items.length === 2 && l1.json.items[0].ip === '1.2.3.4' && l1.json.items[0].seconds === 120);
+    const k1 = await call('/admin/server/kick', { body: { ip: '1.2.3.4' }, headers: A });
+    ok('server v1: kick', k1.status === 200 && urls[urls.length - 1].includes('mode=kickdst&kickdst=1.2.3.4'));
+    ok('server v1: kick IP tidak sah 400', (await call('/admin/server/kick', { body: { ip: 'x;rm' }, headers: A })).status === 400);
+    await call('/admin/server/kill-source', { body: {}, headers: A });
+    ok('server v1: kill-source', urls[urls.length - 1].includes('mode=kicksrc'));
+    ok('server v1: restart tidak disokong 501', (await call('/admin/server/restart', { body: {}, headers: A })).status === 501);
+    delete env.SC_ADMIN_PASS; globalThis.fetch = p2;
+  }
   globalThis.fetch = prev; delete env.VPS_URL; delete env.VPS_TOKEN;
 }
 
