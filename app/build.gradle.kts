@@ -40,8 +40,8 @@ android {
         applicationId = "com.radio.geminifm"
         minSdk = 23
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0" // Kemas kini version.json bila menerbitkan release
+        versionCode = 4
+        versionName = "1.3.0" // Kemas kini version.json bila menerbitkan release
 
         vectorDrawables {
             useSupportLibrary = true
