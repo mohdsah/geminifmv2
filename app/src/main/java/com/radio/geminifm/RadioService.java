@@ -74,8 +74,8 @@ public class RadioService extends Service {
     private static volatile String lastStopReason = "";
 
     // ---- Sumber ----
-    static final String RADIO_URL = "http://151.244.239.228:8002/;";
-    static final String STATUS_URL = "http://151.244.239.228:8002/7.html";
+    static final String RADIO_URL = "http://radio.geminifm.my.id:8002/;";
+    static final String STATUS_URL = "http://radio.geminifm.my.id:8002/7.html";
 
     static final String CHANNEL_ID = "radio_playback";
     static final int NOTIF_ID = 1;

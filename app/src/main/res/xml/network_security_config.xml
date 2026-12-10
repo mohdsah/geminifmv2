@@ -4,6 +4,7 @@
     <base-config cleartextTrafficPermitted="false"/>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">151.244.239.228</domain>
+        <domain includeSubdomains="false">radio.geminifm.my.id</domain>
         <domain includeSubdomains="true">duckdns.org</domain>
     </domain-config>
 </network-security-config>
