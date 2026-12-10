@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
 
 /** Slideshow gambar GeMiniFm. Senarai dibaca dari {BASE}/slides/slides.json. */
 public class SlideshowActivity extends AppCompatActivity {
-    private static final String BASE = "https://geminifm-web.geminifmr.workers.dev/slides/";
+    private static final String BASE = "https://geminifm.my.id/slides/";
     private static final long INTERVAL_MS = 5000;
 
     private final Handler ui = new Handler(Looper.getMainLooper());

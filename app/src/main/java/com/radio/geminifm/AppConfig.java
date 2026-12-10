@@ -21,7 +21,7 @@ public final class AppConfig {
     public static final String SUPABASE_KEY = "sb_publishable_DgxzsJAnBoB_E-aWcbn64g_L_5I7ViE";
 
     /** URL Cloudflare Worker (tanpa /chat). Dipakai oleh AI dan akaun (/auth/*). */
-    public static final String WORKER_URL = "https://geminifm.geminifmr.workers.dev";
+    public static final String WORKER_URL = "https://api.geminifm.my.id";
 
     /** Pautan yang dikongsi apabila pengguna tekan "Kongsi Aplikasi". */
     public static final String SHARE_URL =
