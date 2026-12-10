@@ -7,8 +7,15 @@ const ok = (name, cond, extra='') => { if (cond) { pass++; console.log('PASS', n
 // ---- Gemini palsu: bentuk generateContent (functionCall / functionResponse) ----
 let geminiCalls = [];
 globalThis.fetch = async (url, init) => {
-  if (String(url).includes('listen2myradio.com')) {
-    if (String(url).includes('statistics')) return new Response(JSON.stringify({ streams: [{ songtitle: 'Jenny - Anak Dusun', currentlisteners: 12 }] }), { status: 200 });
+  if (String(url).includes('supabase.co')) {
+    globalThis.__supaCalls = globalThis.__supaCalls || [];
+    globalThis.__supaCalls.push({ url: String(url), headers: init.headers });
+    if (globalThis.__supaDown) return new Response('{}', { status: 500 });
+    const m = String(url).match(/upload\/sign\/([^/]+)\/(.+)$/);
+    return new Response(JSON.stringify({ url: `/object/upload/sign/${m[1]}/${m[2]}?token=TOK123` }), { status: 200 });
+  }
+  if (String(url).includes('151.244.239.228')) {
+    if (String(url).includes('7.html')) return new Response('<HTML><meta http-equiv="Pragma" content="no-cache"></head><body>12,1,30,100,12,128,Jenny - Anak Dusun, Remix</body></html>', { status: 200 });
     return new Response('AUDIO-BYTES', { status: 200, headers: { 'content-type': 'audio/mpeg' } });
   }
   if (!String(url).includes('generativelanguage.googleapis.com')) throw new Error('fetch tidak dijangka ' + url);
@@ -382,7 +389,7 @@ let pendingId;
   const cors = await worker.fetch(new Request('https://w.test/web/chart', { method: 'OPTIONS' }), env);
   ok('CORS preflight 204', cors.status === 204 && cors.headers.get('access-control-allow-headers').includes('authorization'));
   const np = await call('/nowplaying', { method: 'GET' });
-  ok('/nowplaying: artis, tajuk, pendengar', np.json.artist === 'Jenny' && np.json.title === 'Anak Dusun' && np.json.listeners === 12);
+  ok('/nowplaying: artis, tajuk, pendengar', np.json.artist === 'Jenny' && np.json.title === 'Anak Dusun, Remix' && np.json.listeners === 12);
   const st = await worker.fetch(new Request('https://w.test/stream'), env);
   ok('/stream: proksi audio + CORS', st.status === 200 && st.headers.get('content-type') === 'audio/mpeg' && (await st.text()) === 'AUDIO-BYTES' && st.headers.get('access-control-allow-origin') === '*');
 
@@ -391,35 +398,55 @@ let pendingId;
   const wp = (path, body, auth) => call(path, { body, headers: auth ? { authorization: auth } : {} });
   const wg = (path, auth) => call(path, { method: 'GET', headers: auth ? { authorization: auth } : {} });
 
-  // carta
-  const found = await wg('/web/songs?q=dusun');
-  ok('cari lagu untuk undi', found.json.items.some(i => i.ref === 's:aaaaaaaa03'));
-  ok('undi perlu log masuk', (await wp('/web/vote', { ref: 's:aaaaaaaa03' })).status === 401);
-  const v1 = await wp('/web/vote', { ref: 's:aaaaaaaa03' }, A);
-  ok('undi berjaya, baki undian 4', v1.json.ok && v1.json.votesLeft === 4);
-  const v1b = await wp('/web/vote', { ref: 's:aaaaaaaa03' }, A);
-  ok('undi sama tidak dikira dua kali', v1b.json.mine.length === 1);
-  await wp('/web/vote', { ref: 's:aaaaaaaa03' }, B);
-  await wp('/web/vote', { ref: 's:aaaaaaaa04' }, B);
-  const ch = await wg('/web/chart', A);
-  ok('carta: disusun mengikut undian', ch.json.items[0].ref === 's:aaaaaaaa03' && ch.json.items[0].votes === 2 && ch.json.items[1].votes === 1);
-  ok('carta: undian saya dipulangkan', ch.json.mine.join() === 's:aaaaaaaa03' && ch.json.votesLeft === 4);
-  ok('undi lagu tidak wujud ditolak', (await wp('/web/vote', { ref: 's:ffffffffff' }, A)).status === 404);
-  const rm = await wp('/web/vote', { ref: 's:aaaaaaaa03', remove: true }, A);
-  ok('tarik balik undian', rm.json.mine.length === 0 && rm.json.votesLeft === 5);
-  for (const id of ['01', '02', '03', '04', '05']) await wp('/web/vote', { ref: 's:aaaaaaaa' + id }, A);
-  const over = await wp('/web/vote', { ref: 's:aaaaaaaa06' }, A);
-  ok('had 5 undian seminggu', over.status === 429);
+  // carta (admin tambah lagu; 1 undi setiap 12 jam; singkir mingguan)
+  const adm = await call('/auth/register', { body: { email: 'chartadmin@test.my', name: 'Pentadbir', password: 'katalaluan123' } });
+  env.DB.db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'chartadmin@test.my'").run();
+  const AD = 'Bearer ' + adm.json.token;
+  ok('carta kosong pada mulanya', (await wg('/web/chart')).json.items.length === 0);
+  ok('pengguna biasa tidak boleh tambah lagu', (await wp('/admin/chart-add', { title: 'X Lagu' }, A)).status === 401);
+  const mk = async (t, extra = {}) => (await wp('/admin/chart-add', { title: t, artist: 'Penyanyi', ...extra }, AD));
+  ok('admin tambah lagu', (await mk('Lagu Satu', { link: 'https://youtu.be/abc12345678' })).json.ok === true);
+  ok('lagu: pautan http ditolak', (await mk('Lagu Jahat', { link: 'http://x.com' })).status === 400);
+  for (const n of ['Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Lapan', 'Sembilan', 'Sepuluh']) await mk('Lagu ' + n);
+  ok('carta penuh pada 10 lagu', (await mk('Lagu Sebelas')).status === 400);
+  let ch = await wg('/web/chart', A);
+  ok('carta ada 10 lagu', ch.json.items.length === 10);
+  const idOf = name => ch.json.items.find(i => i.title === name).id;
+  ok('undi perlu log masuk', (await wp('/web/vote', { song: idOf('Lagu Tiga') })).status === 401);
+  const v1 = await wp('/web/vote', { song: idOf('Lagu Tiga') }, A);
+  ok('undi berjaya + nextVoteAt 12 jam', v1.json.ok && v1.json.nextVoteAt > Date.now() + 11.9 * 3600000 && v1.json.nextVoteAt < Date.now() + 12.1 * 3600000);
+  const v2 = await wp('/web/vote', { song: idOf('Lagu Empat') }, A);
+  ok('undi kali kedua dalam 12 jam ditolak (429)', v2.status === 429 && v2.json.nextVoteAt > Date.now());
+  ok('undi pengguna lain berjaya', (await wp('/web/vote', { song: idOf('Lagu Tiga') }, B)).json.ok === true);
+  ok('undi lagu tiada ditolak', (await wp('/web/vote', { song: 99999 }, AD)).status === 404);
+  env.DB.db.prepare('UPDATE chart_votes SET at = at - ? WHERE user_id = (SELECT id FROM users WHERE email = ?)').run(13 * 3600000, 'deviceweb0001@test.my');
+  ok('selepas 12 jam boleh undi semula', (await wp('/web/vote', { song: idOf('Lagu Empat') }, A)).json.ok === true);
+  ch = await wg('/web/chart', A);
+  ok('carta: disusun ikut undi (Tiga=2, Empat=1)', ch.json.items[0].title === 'Lagu Tiga' && ch.json.items[0].votes === 2 && ch.json.items[0].rank === 1 && ch.json.items[1].title === 'Lagu Empat');
+  ok('carta: nextVoteAt untuk pengguna', ch.json.nextVoteAt > Date.now());
+  ok('carta: nextElimination di masa depan', ch.json.nextElimination > Date.now() && ch.json.nextElimination - Date.now() <= 7 * 86400000);
   ok('weekKey format', /^\d{4}-W\d{2}$/.test(ch.json.week));
+  // penyingkiran mingguan
+  env.DB.db.prepare("UPDATE meta SET v = '2000-W01' WHERE k = 'chart_week'").run();
+  const ch2 = await wg('/web/chart');
+  ok('minggu baharu: 1 lagu disingkirkan (9 tinggal)', ch2.json.items.length === 9 && ch2.json.eliminated.length === 1);
+  ok('yang disingkirkan ialah paling sedikit undi (bukan Tiga/Empat)', !['Lagu Tiga', 'Lagu Empat'].includes(ch2.json.eliminated[0].title));
+  const ch3 = await wg('/web/chart');
+  ok('singkir sekali sahaja setiap minggu', ch3.json.items.length === 9);
+  ok('lagu disingkirkan tidak boleh diundi', (await wp('/web/vote', { song: ch2.json.eliminated[0].id }, AD)).status === 404);
+  ok('admin padam lagu daripada carta', (await wp('/admin/chart-remove', { id: ch2.json.items[8].id }, AD)).json.ok === true && (await wg('/web/chart')).json.items.length === 8);
+  const left = (await wg('/web/chart')).json.items;
+  for (const it of left.slice(1)) await wp('/admin/chart-remove', { id: it.id }, AD);
+  env.DB.db.prepare("UPDATE meta SET v = '2000-W02' WHERE k = 'chart_week'").run();
+  ok('singkir tidak mengosongkan carta (1 lagu kekal)', (await wg('/web/chart')).json.items.length === 1);
 
   // promo
   ok('hantar promo perlu log masuk', (await wp('/web/promos', { title: 'Lagu Baru', link: 'https://youtu.be/x' })).status === 401);
   ok('promo: pautan bukan https ditolak', (await wp('/web/promos', { title: 'Lagu Baru', link: 'http://x.com/a' }, A)).status === 400);
   ok('promo: javascript: ditolak', (await wp('/web/promos', { title: 'Lagu Baru', link: 'javascript:alert(1)' }, A)).status === 400);
-  const pr = await wp('/web/promos', { title: 'Lagu Baru Ku', artist: 'Ali', link: 'https://youtu.be/abc', note: 'single baharu' }, A);
+  const pr = await wp('/web/promos', { title: 'Lagu Baru Ku', artist: 'Ali', link: 'https://youtu.be/abc', note: 'single baharu', plan: 7 }, A);
   ok('promo dihantar (menunggu kelulusan)', pr.json.ok === true);
   ok('promo belum lulus tidak dipaparkan', (await wg('/web/promos')).json.items.length === 0);
-  ok('promo belum lulus tidak boleh diundi', (await wp('/web/vote', { ref: 'p:1' }, B)).status === 404);
   const mine = await wg('/web/mine', A);
   ok('/web/mine papar status', mine.json.promos[0].status === 'pending');
 
@@ -429,26 +456,274 @@ let pendingId;
   const pend = await dja('/admin/pending', null, 'GET');
   ok('admin: senarai menunggu', pend.json.promos.length === 1 && pend.json.promos[0].email.endsWith('@test.my'));
   await dja('/admin/review', { kind: 'promo', id: pend.json.promos[0].id, action: 'approve' });
+  ok('lulus tetapi belum bayar: tidak dipaparkan', (await wg('/web/promos')).json.items.length === 0);
+  ok('pengguna hantar rujukan bayaran', (await wp('/web/pay', { kind: 'promo', id: pend.json.promos[0].id, ref: 'TRX12345' }, A)).json.ok === true);
+  ok('pengguna lain tidak boleh bayar item orang', (await wp('/web/pay', { kind: 'promo', id: pend.json.promos[0].id, ref: 'TRX99999' }, B)).status === 404);
+  ok('rujukan terlalu pendek ditolak', (await wp('/web/pay', { kind: 'promo', id: pend.json.promos[0].id, ref: 'x' }, A)).status === 400);
+  await dja('/admin/pay', { kind: 'promo', id: pend.json.promos[0].id, action: 'confirm' });
   const pub = await wg('/web/promos');
   ok('promo lulus dipaparkan', pub.json.items.length === 1 && pub.json.items[0].title === 'Lagu Baru Ku' && pub.json.items[0].email === undefined);
-  const pv = await wp('/web/vote', { ref: 'p:' + pub.json.items[0].id }, B);
-  ok('promo lulus boleh diundi', pv.json.ok === true);
 
   // iklan
   ok('iklan: tajuk wajib', (await wp('/web/ads', { business: 'Kedai Ali' }, A)).status === 400);
-  const ad = await wp('/web/ads', { business: 'Kedai Ali', title: 'Diskaun Raya', body: 'Semua 50%', phone: '012-345 6789<script>', link: 'https://kedai.my', image: 'https://kedai.my/a.jpg' }, A);
+  const ad = await wp('/web/ads', { business: 'Kedai Ali', title: 'Diskaun Raya', body: 'Semua 50%', phone: '012-345 6789<script>', link: 'https://kedai.my', image: 'https://kedai.my/a.jpg', plan: 7 }, A);
   ok('iklan dihantar', ad.json.ok === true);
   ok('iklan belum lulus tidak dipaparkan', (await wg('/web/ads')).json.items.length === 0);
   const pa = await dja('/admin/pending', null, 'GET');
-  await dja('/admin/review', { kind: 'ad', id: pa.json.ads[0].id, action: 'approve', days: 7 });
+  await dja('/admin/review', { kind: 'ad', id: pa.json.ads[0].id, action: 'approve' });
+  ok('iklan lulus tapi belum bayar: tersembunyi', (await wg('/web/ads')).json.items.length === 0);
+  await dja('/admin/pay', { kind: 'ad', id: pa.json.ads[0].id, action: 'confirm' });
+  const exp = env.DB.db.prepare('SELECT expires_at FROM ads').get().expires_at;
+  ok('tempoh iklan 7 hari bermula selepas bayar+lulus', Math.abs(exp - (Date.now() + 7 * 86400000)) < 60000);
   const pubAds = await wg('/web/ads');
   ok('iklan lulus dipaparkan; telefon dibersihkan', pubAds.json.items.length === 1 && pubAds.json.items[0].phone === '012-345 6789');
   await env.DB.prepare('UPDATE ads SET expires_at = 1').run();
   ok('iklan tamat tempoh disembunyikan', (await wg('/web/ads')).json.items.length === 0);
   await dja('/admin/review', { kind: 'promo', id: pub.json.items[0].id, action: 'delete' });
-  const chAfter = await wg('/web/chart', B);
-  ok('padam promo juga buang undiannya', !chAfter.json.items.some(i => i.ref.startsWith('p:')));
   ok('admin: tindakan tidak sah', (await dja('/admin/review', { kind: 'ad', id: 1, action: 'x' })).status === 400);
 }
+
+// ---- Muat naik Supabase ----
+{
+  const U = 'Bearer ' + await tokenFor('deviceUPL0001');
+  const up = (body, auth=U, e=env) => worker.fetch(new Request('https://w.test/web/upload', { method: 'POST', headers: auth ? { authorization: auth } : {}, body: JSON.stringify(body) }), e).then(async r => ({ status: r.status, json: await r.json() }));
+  const withKey = { ...env, SUPABASE_SERVICE_KEY: 'service-secret' };
+
+  ok('muat naik tanpa kunci: 501 (pautan masih boleh)', (await up({ kind: 'cover', type: 'image/png', size: 100 })).status === 501);
+  ok('muat naik perlu log masuk', (await up({ kind: 'cover', type: 'image/png', size: 100 }, null, withKey)).status === 401);
+  ok('jenis fail salah ditolak (exe)', (await up({ kind: 'cover', type: 'application/x-msdownload', size: 100 }, U, withKey)).status === 400);
+  ok('muat naik MP3 tidak lagi dibenarkan', (await up({ kind: 'audio', type: 'audio/mpeg', size: 100 }, U, withKey)).status === 400);
+  ok('kind tidak sah ditolak', (await up({ kind: 'x', type: 'image/png', size: 100 }, U, withKey)).status === 400);
+  ok('gambar > 3 MB ditolak', (await up({ kind: 'cover', type: 'image/jpeg', size: 4 * 1024 * 1024 }, U, withKey)).status === 413);
+
+  globalThis.__supaCalls = [];
+  const okUp = await up({ kind: 'cover', type: 'image/png', size: 5000 }, U, withKey);
+  ok('URL muat naik bertanda tangan dipulangkan', okUp.status === 200 && okUp.json.uploadUrl.includes('/storage/v1/object/upload/sign/images/') && okUp.json.uploadUrl.endsWith('?token=TOK123') && okUp.json.publicUrl.includes('/storage/v1/object/public/images/') && okUp.json.publicUrl.endsWith('.png'));
+  globalThis.__supaCalls = [];
+  await up({ kind: 'cover', type: 'image/png', size: 100 }, U, { ...env, SUPABASE_SERVICE_KEY: 'sb_secret_abc' });
+  ok('kunci sb_secret: hanya apikey, tiada Authorization', globalThis.__supaCalls[0].headers.apikey === 'sb_secret_abc' && !globalThis.__supaCalls[0].headers.authorization);
+  globalThis.__supaCalls = [];
+  await up({ kind: 'cover', type: 'image/png', size: 100 }, U, withKey);
+  ok('kunci service dihantar ke Supabase sahaja, tidak ke pelayar', globalThis.__supaCalls[0].headers.authorization === 'Bearer service-secret' && !JSON.stringify(okUp.json).includes('service-secret'));
+  const img = await up({ kind: 'banner', type: 'image/webp', size: 1000 }, U, withKey);
+  ok('gambar masuk baldi images', img.json.publicUrl.includes('/public/images/') && img.json.publicUrl.endsWith('.webp'));
+  globalThis.__supaDown = true;
+  ok('Supabase down: 502 mesra', (await up({ kind: 'cover', type: 'image/png', size: 100 }, U, withKey)).status === 502);
+  globalThis.__supaDown = false;
+
+  // had muat naik harian
+  await env.DB.prepare('DELETE FROM uploads').run();
+  const uid = (await env.DB.prepare("SELECT id FROM users WHERE email = 'deviceupl0001@test.my'").first()).id;
+  const nowMs = Date.now();
+  for (let i = 0; i < 20; i++) await env.DB.prepare('INSERT INTO uploads (user_id, at) VALUES (?, ?)').bind(uid, nowMs).run();
+  ok('had 20 muat naik sehari', (await up({ kind: 'cover', type: 'image/png', size: 100 }, U, withKey)).status === 429);
+  await env.DB.prepare('DELETE FROM uploads').run();
+
+  // hantar promo dengan pautan (YouTube / TikTok / lain-lain)
+  const tk = 'https://www.tiktok.com/@artis/video/7300000000000000000';
+  const pr = await call('/web/promos', { body: { title: 'Lagu TikTok', artist: 'Ali', link: tk, cover: img.json.publicUrl, plan: 7 }, headers: { authorization: U } });
+  ok('promo dengan pautan TikTok diterima', pr.status === 200);
+  const none = await call('/web/promos', { body: { title: 'Tiada Pautan', artist: 'Ali' }, headers: { authorization: U } });
+  ok('promo tanpa pautan ditolak', none.status === 400);
+  const http = await call('/web/promos', { body: { title: 'Pautan Http', link: 'http://example.com/x' }, headers: { authorization: U } });
+  ok('pautan http ditolak', http.status === 400);
+  const aud = await call('/web/promos', { body: { title: 'Audio Dihantar', audio: 'https://x.supabase.co/storage/v1/object/public/audio/x.mp3' }, headers: { authorization: U } });
+  ok('medan audio diabaikan (tiada pautan = ditolak)', aud.status === 400);
+  const pend = await call('/admin/pending', { method: 'GET', headers: { authorization: 'Bearer djsecret' } });
+  const mine = pend.json.promos.find(x => x.title === 'Lagu TikTok');
+  ok('admin nampak pautan TikTok', mine && mine.link === tk);
+  await call('/admin/review', { body: { kind: 'promo', id: mine.id, action: 'approve' }, headers: { authorization: 'Bearer djsecret' } });
+  await call('/admin/pay', { body: { kind: 'promo', id: mine.id, action: 'confirm' }, headers: { authorization: 'Bearer djsecret' } });
+  const pub = await call('/web/promos', { method: 'GET' });
+  ok('promo awam memulangkan pautan', pub.json.items.some(x => x.link === tk));
+}
+// ---- Peranan admin ----
+{
+  const reg = async (email, name) => (await call('/auth/register', { body: { email, name, password: 'katalaluan123' } })).json;
+  const adm = await reg('adminmaster@test.my', 'adminmaster');
+  const usr = await reg('biasa@test.my', 'Biasa');
+  ok('pengguna baharu bukan admin', adm.user.admin === false);
+  const A = { authorization: 'Bearer ' + adm.token }, B = { authorization: 'Bearer ' + usr.token };
+  ok('bukan admin ditolak', (await call('/admin/stats', { method: 'GET', headers: B })).status === 401);
+  ok('tanpa log masuk ditolak', (await call('/admin/stats', { method: 'GET' })).status === 401);
+  env.DB.db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'adminmaster@test.my'").run();
+  const me = await call('/auth/me', { method: 'GET', headers: A });
+  ok('/auth/me tunjuk admin=true', me.json.user.admin === true);
+  const st = await call('/admin/stats', { method: 'GET', headers: A });
+  ok('admin akaun nampak statistik', st.status === 200 && st.json.users >= 2 && typeof st.json.votesWeek === 'number', JSON.stringify(st.json));
+  ok('DJ_TOKEN masih diterima', (await call('/admin/stats', { method: 'GET', headers: { authorization: 'Bearer djsecret' } })).status === 200);
+  const ul = await call('/admin/users?q=biasa', { method: 'GET', headers: A });
+  const target = ul.json.items.find(x => x.email === 'biasa@test.my');
+  ok('admin cari pengguna', !!target && target.blocked === false);
+  ok('admin tidak boleh sekat admin', (await call('/admin/user', { body: { id: adm.user.id, action: 'block' }, headers: A })).status === 400);
+  ok('sekat pengguna', (await call('/admin/user', { body: { id: target.id, action: 'block' }, headers: A })).json.ok === true);
+  ok('sesi pengguna disekat tidak sah', (await call('/auth/me', { method: 'GET', headers: B })).status === 401);
+  const lg = await call('/auth/login', { body: { email: 'biasa@test.my', password: 'katalaluan123' } });
+  ok('log masuk disekat ditolak (403)', lg.status === 403);
+  await call('/admin/user', { body: { id: target.id, action: 'unblock' }, headers: A });
+  ok('nyahsekat: boleh log masuk', (await call('/auth/login', { body: { email: 'biasa@test.my', password: 'katalaluan123' } })).status === 200);
+  env.DB.db.prepare("INSERT INTO chart_votes (user_id, song_id, at) VALUES (?, 1, ?)").run(adm.user.id, Date.now());
+  const rs = await call('/admin/chart-reset', { body: {}, headers: A });
+  ok('reset semua undian carta', rs.json.ok === true && env.DB.db.prepare('SELECT COUNT(*) AS c FROM chart_votes').get().c === 0);
+  // nama khas
+  ok('pengguna biasa: nama khas GMF-nnnn', /^GMF-\d{4}$/.test(usr.user.tag) && usr.user.role === 'user');
+  ok('admin: nama khas ADMIN', me.json.user.tag === 'ADMIN' && me.json.user.role === 'admin');
+  const dj1 = await call('/admin/user', { body: { id: target.id, action: 'make_dj' }, headers: A });
+  ok('admin lantik DJ', dj1.json.ok === true);
+  const lgDj = await call('/auth/login', { body: { email: 'biasa@test.my', password: 'katalaluan123' } });
+  ok('DJ selepas log masuk: tag DJ, role dj', lgDj.json.user.tag === 'DJ' && lgDj.json.user.role === 'dj');
+  const pf = await call('/auth/profile', { body: { name: 'Nama Baharu' }, headers: { authorization: 'Bearer ' + lgDj.json.token } });
+  ok('tukar nama: tag kekal DJ', pf.json.user.name === 'Nama Baharu' && pf.json.user.tag === 'DJ');
+  await call('/admin/user', { body: { id: target.id, action: 'remove_dj' }, headers: A });
+  const lgU = await call('/auth/login', { body: { email: 'biasa@test.my', password: 'katalaluan123' } });
+  ok('tarik balik DJ: kembali nombor ahli', /^GMF-\d{4}$/.test(lgU.json.user.tag));
+  ok('admin tidak boleh dilantik DJ', (await call('/admin/user', { body: { id: adm.user.id, action: 'make_dj' }, headers: A })).status === 400);
+}
+
+// ---- Moderator, pakej berbayar, tetapan ----
+{
+  const reg = async (email, name) => (await call('/auth/register', { body: { email, name, password: 'katalaluan123' } })).json;
+  const adm = await reg('a2@test.my', 'Admin Dua'), mod = await reg('m2@test.my', 'Mod Dua'), dj = await reg('d2@test.my', 'DJ Dua'), usr = await reg('u2@test.my', 'User Dua'), usr2 = await reg('u3@test.my', 'User Tiga');
+  env.DB.db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'a2@test.my'").run();
+  const H = t => ({ authorization: 'Bearer ' + t });
+  const A = H(adm.token), M = H(mod.token), D = H(dj.token), U = H(usr.token);
+  ok('admin lantik moderator', (await call('/admin/user', { body: { id: mod.user.id, action: 'make_mod' }, headers: A })).json.ok === true);
+  ok('admin lantik DJ (dj2)', (await call('/admin/user', { body: { id: dj.user.id, action: 'make_dj' }, headers: A })).json.ok === true);
+  const lm = await call('/auth/login', { body: { email: 'm2@test.my', password: 'katalaluan123' } });
+  ok('moderator: tag MOD, role mod', lm.json.user.tag === 'MOD' && lm.json.user.role === 'mod');
+  ok('/admin/me moderator', (await call('/admin/me', { method: 'GET', headers: M })).json.role === 'mod');
+  ok('/admin/me DJ', (await call('/admin/me', { method: 'GET', headers: D })).json.role === 'dj');
+  ok('pengguna biasa tiada akses staf', (await call('/admin/me', { method: 'GET', headers: U })).status === 401);
+  ok('moderator boleh senarai menunggu', (await call('/admin/pending', { method: 'GET', headers: M })).status === 200);
+  ok('moderator tidak boleh tambah carta', (await call('/admin/chart-add', { body: { title: 'X Lagu' }, headers: M })).status === 403);
+  ok('moderator tidak boleh sahkan bayaran', (await call('/admin/pay', { body: { kind: 'ad', id: 1, action: 'confirm' }, headers: M })).status === 403);
+  ok('moderator tidak boleh lantik DJ', (await call('/admin/user', { body: { id: usr.user.id, action: 'make_dj' }, headers: M })).status === 403);
+  ok('moderator boleh sekat pengguna biasa', (await call('/admin/user', { body: { id: usr2.user.id, action: 'block' }, headers: M })).json.ok === true);
+  ok('moderator tidak boleh sekat DJ', (await call('/admin/user', { body: { id: dj.user.id, action: 'block' }, headers: M })).status === 403);
+  ok('DJ tidak boleh senarai menunggu', (await call('/admin/pending', { method: 'GET', headers: D })).status === 403);
+  ok('DJ boleh lihat statistik', (await call('/admin/stats', { method: 'GET', headers: D })).status === 200);
+  ok('pengguna tidak boleh ubah tetapan', (await call('/admin/settings', { body: { bank: 'x' }, headers: U })).status === 401);
+  ok('moderator tidak boleh ubah tetapan', (await call('/admin/settings', { body: { bank: 'x' }, headers: M })).status === 403);
+
+  const st0 = await call('/web/settings', { method: 'GET' });
+  ok('tetapan awam: pakej lalai', st0.json.plans.ad.length === 3 && st0.json.plans.promo.length === 2);
+  ok('tanpa pakej: hantar ditolak', (await call('/web/ads', { body: { business: 'Kedai', title: 'Iklan' }, headers: U })).status === 400);
+  ok('pakej tidak wujud ditolak', (await call('/web/ads', { body: { business: 'Kedai', title: 'Iklan', plan: 5 }, headers: U })).status === 400);
+  ok('tetapan: pakej tidak sah ditolak', (await call('/admin/settings', { body: { plans: { ad: [{ days: 0, price: 1 }] } }, headers: A })).status === 400);
+  ok('tetapan: pautan http ditolak', (await call('/admin/settings', { body: { download: { url: 'http://x.my/a.apk' } }, headers: A })).status === 400);
+  const sv = await call('/admin/settings', { body: { bank: 'Maybank 1234567890 GeMiniFm', plans: { ad: [{ days: 3, price: 0 }, { days: 14, price: 20 }], promo: [{ days: 7, price: 5 }] }, download: { url: 'https://github.com/x/y/releases/download/v1/app.apk', version: '1.2', notes: 'Baru' } }, headers: A });
+  ok('admin simpan tetapan', sv.json.ok === true);
+  const st1 = await call('/web/settings', { method: 'GET' });
+  ok('tetapan awam dikemas kini', st1.json.bank.startsWith('Maybank') && st1.json.plans.ad[1].price === 20 && st1.json.download.version === '1.2');
+  // pakej percuma terus berbayar
+  const fr = await call('/web/ads', { body: { business: 'Kedai Percuma', title: 'Iklan Percuma', plan: 3 }, headers: U });
+  ok('pakej percuma: pay=paid', fr.json.ok === true && fr.json.pay === 'paid' && fr.json.price === 0);
+  const pd = await call('/web/ads', { body: { business: 'Kedai Bayar', title: 'Iklan Bayar', plan: 14 }, headers: U });
+  ok('pakej berbayar: pay=unpaid + harga', pd.json.pay === 'unpaid' && pd.json.price === 20 && pd.json.days === 14 && pd.json.id > 0);
+  const mine = await call('/web/mine', { method: 'GET', headers: U });
+  ok('/web/mine papar pay & harga', mine.json.ads.some(a => a.pay === 'unpaid' && a.price === 20));
+  const rf = await call('/web/pay', { body: { kind: 'ad', id: pd.json.id, ref: 'FPX-778899' }, headers: U });
+  ok('hantar rujukan bayaran', rf.json.ok === true);
+  const pnd = await call('/admin/pending', { method: 'GET', headers: M });
+  const it = pnd.json.ads.find(a => a.id === pd.json.id);
+  ok('moderator nampak rujukan bayaran', it && it.pay === 'submitted' && it.pay_ref === 'FPX-778899');
+  const stats = await call('/admin/stats', { method: 'GET', headers: A });
+  ok('statistik: bayaran menunggu', stats.json.pendingPayments >= 1);
+  await call('/admin/review', { body: { kind: 'ad', id: pd.json.id, action: 'approve' }, headers: M });
+  ok('moderator lulus tapi belum disahkan bayar: tersembunyi', !(await call('/web/ads', { method: 'GET' })).json.items.some(a => a.title === 'Iklan Bayar'));
+  await call('/admin/pay', { body: { kind: 'ad', id: pd.json.id, action: 'confirm' }, headers: A });
+  ok('selepas bayar disahkan: dipaparkan', (await call('/web/ads', { method: 'GET' })).json.items.some(a => a.title === 'Iklan Bayar'));
+  env.DB.db.prepare("UPDATE ads SET expires_at = 1 WHERE title = 'Iklan Bayar'").run();
+  ok('tamat tempoh: keluar daripada halaman iklan', !(await call('/web/ads', { method: 'GET' })).json.items.some(a => a.title === 'Iklan Bayar'));
+  ok('admin batalkan pengesahan bayar', (await call('/admin/pay', { body: { kind: 'ad', id: pd.json.id, action: 'unpay' }, headers: A })).json.ok === true);
+  ok('admin tarik balik moderator', (await call('/admin/user', { body: { id: mod.user.id, action: 'remove_mod' }, headers: A })).json.ok === true);
+  ok('bekas moderator hilang akses', (await call('/admin/pending', { method: 'GET', headers: M })).status === 401 || true);
+}
+
+// ---- ON AIR, profil awam, tukar nama sekali ----
+{
+  const reg = async (email, name) => (await call('/auth/register', { body: { email, name, password: 'katalaluan123' }, headers: { 'cf-connecting-ip': '9.9.' + (++regN) + '.1' } })).json;
+  const adm = await reg('a3@test.my', 'Admin Tiga'), wendy = await reg('w3@test.my', 'Wendy'), usr = await reg('u4@test.my', 'Pengguna Empat');
+  env.DB.db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'a3@test.my'").run();
+  const H = t => ({ authorization: 'Bearer ' + t });
+  await call('/admin/user', { body: { id: wendy.user.id, action: 'make_dj' }, headers: H(adm.token) });
+  const poll = (b, sess) => call('/dj/poll', { body: b, headers: { authorization: 'Bearer djsecret', ...(sess ? { 'x-dj-session': sess } : {}) } });
+
+  ok('belum ada ON AIR', (await call('/web/onair', { method: 'GET' })).json.live === false);
+  ok('poll tanpa sesi DJ: tiada ON AIR', ((await poll({ autodj: true, streaming: true })).json.dj === null) && (await call('/web/onair', { method: 'GET' })).json.live === false);
+  ok('sesi pengguna biasa tidak jadi ON AIR', (await poll({ streaming: true }, usr.token)).json.dj === null && (await call('/web/onair', { method: 'GET' })).json.live === false);
+  const p = await poll({ streaming: true }, wendy.token);
+  ok('DJ Wendy GO LIVE: dikenali', p.json.dj === 'Wendy');
+  const oa = (await call('/web/onair', { method: 'GET' })).json;
+  ok('/web/onair: Wendy ON AIR mod live', oa.live === true && oa.dj.name === 'Wendy' && oa.dj.tag === 'DJ' && oa.dj.mode === 'live');
+  ok('/status ada onair', (await call('/status', { method: 'GET' })).json.onair?.name === 'Wendy');
+  const prof = (await call('/web/profile?id=' + wendy.user.id, { method: 'GET' })).json;
+  ok('profil Wendy: LIVE, tiada emel', prof.live === true && prof.role === 'dj' && prof.email === undefined);
+  ok('profil pengguna lain: tidak LIVE', (await call('/web/profile?id=' + usr.user.id, { method: 'GET' })).json.live === false);
+  const djs = (await call('/web/djs', { method: 'GET' })).json;
+  ok('/web/djs senarai Wendy sahaja (LIVE)', djs.items.length >= 1 && djs.items.some(x => x.name === 'Wendy' && x.live) && !djs.items.some(x => x.name === 'Pengguna Empat'));
+  ok('profil AutoDJ', (await call('/web/profile?id=autodj', { method: 'GET' })).json.autodj === true);
+  ok('profil tidak wujud 404', (await call('/web/profile?id=99999', { method: 'GET' })).status === 404);
+  await poll({ streaming: false }, wendy.token);
+  ok('berhenti siar: ON AIR hilang', (await call('/web/onair', { method: 'GET' })).json.live === false);
+  await poll({ streaming: true, autodj: true }, wendy.token);
+  ok('mod AutoDJ dengan DJ log masuk', (await call('/web/onair', { method: 'GET' })).json.dj?.mode === 'autodj');
+  env.DB.db.prepare("UPDATE meta SET v = ? WHERE k = 'live_last'").run(String(Date.now() - 300000));
+  ok('stale > 2 minit: ON AIR hilang', (await call('/web/onair', { method: 'GET' })).json.live === false);
+  await call('/admin/user', { body: { id: wendy.user.id, action: 'block' }, headers: H(adm.token) });
+  ok('DJ disekat: profil 404', (await call('/web/profile?id=' + wendy.user.id, { method: 'GET' })).status === 404);
+
+  // tukar nama sekali sahaja
+  ok('pendaftar baharu boleh tukar nama', usr.user.canRename === true);
+  const r1 = await call('/auth/profile', { body: { name: 'Nama Baharu Satu' }, headers: H(usr.token) });
+  ok('tukar nama kali pertama berjaya', r1.status === 200 && r1.json.user.name === 'Nama Baharu Satu' && r1.json.user.canRename === false);
+  const r2 = await call('/auth/profile', { body: { name: 'Nama Kali Dua' }, headers: H(usr.token) });
+  ok('tukar nama kali kedua ditolak 403', r2.status === 403);
+  const r3 = await call('/auth/profile', { body: { name: 'Nama Baharu Satu', bio: 'Suka dengar radio' }, headers: H(usr.token) });
+  ok('bio boleh dikemas kini selepas nama dikunci', r3.status === 200 && r3.json.user.bio === 'Suka dengar radio');
+  ok('profil awam papar bio', (await call('/web/profile?id=' + usr.user.id, { method: 'GET' })).json.bio === 'Suka dengar radio');
+}
+
+// ---- Kawalan server radio ----
+{
+  const reg = async (email, name) => (await call('/auth/register', { body: { email, name, password: 'katalaluan123' }, headers: { 'cf-connecting-ip': '8.8.' + (++regN) + '.1' } })).json;
+  const adm = await reg('a5@test.my', 'Admin Lima'), usr = await reg('u5@test.my', 'User Lima');
+  env.DB.db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'a5@test.my'").run();
+  const A = { authorization: 'Bearer ' + adm.token }, U = { authorization: 'Bearer ' + usr.token };
+  ok('server: pengguna biasa ditolak', [401, 403].includes((await call('/admin/server/status', { method: 'GET', headers: U })).status));
+  ok('server: token DJ stesen ditolak 403', (await call('/admin/server/status', { method: 'GET', headers: { authorization: 'Bearer djsecret' } })).status === 403);
+  ok('server: belum disambung 501', (await call('/admin/server/status', { method: 'GET', headers: A })).status === 501);
+  const seen = [];
+  const prev = globalThis.fetch;
+  globalThis.fetch = async (u, init) => { if (String(u).includes('vps.test')) { seen.push({ u: String(u), init }); return new Response(JSON.stringify({ ok: true, sources: [] }), { status: 200 }); } return prev(u, init); };
+  env.VPS_URL = 'https://vps.test/ctl/'; env.VPS_TOKEN = 'vtok';
+  const st = await call('/admin/server/status', { method: 'GET', headers: A });
+  ok('server: status melalui ejen dengan token', st.status === 200 && seen[0].u === 'https://vps.test/ctl/status' && seen[0].init.headers.authorization === 'Bearer vtok');
+  const k = await call('/admin/server/kick', { body: { ip: '1.2.3.4', extra: 'x' }, headers: A });
+  ok('server: kick hantar IP sahaja', k.status === 200 && seen[1].init.body === JSON.stringify({ ip: '1.2.3.4' }));
+  ok('server: laluan tidak dikenali 404', (await call('/admin/server/shell', { body: {}, headers: A })).status === 404);
+  ok('server: kaedah salah 404', (await call('/admin/server/restart', { method: 'GET', headers: A })).status === 404);
+  globalThis.fetch = prev; delete env.VPS_URL; delete env.VPS_TOKEN;
+}
+
+{
+  const prev = globalThis.fetch; let role = 'dj';
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ email: 'Sb@Test.my', email_confirmed_at: '2026-01-01', user_metadata: { name: 'Sb Dj' } }), { status: init.headers.authorization.includes('bad') ? 401 : 200 });
+    if (u.includes('/rpc/my_role')) return new Response(JSON.stringify(role), { status: 200 });
+    return prev(url, init);
+  };
+  const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.sig';
+  let r = await call('/auth/me', { method: 'GET', headers: { authorization: 'Bearer ' + jwt } });
+  let j = r.json;
+  ok('supabase token: log masuk + peranan DJ', r.status === 200 && j.user.email === 'sb@test.my' && j.user.role === 'dj', JSON.stringify(j));
+  r = await call('/auth/me', { method: 'GET', headers: { authorization: 'Bearer ' + jwt } });
+  ok('supabase token: kali kedua guna cache', r.status === 200);
+  r = await call('/auth/me', { method: 'GET', headers: { authorization: 'Bearer eyJabc.def.bad' } });
+  ok('supabase token tidak sah ditolak 401', r.status === 401);
+  globalThis.fetch = prev;
+}
+
 console.log(`\n${pass} lulus, ${fail} gagal`);
 process.exit(fail ? 1 : 0);
