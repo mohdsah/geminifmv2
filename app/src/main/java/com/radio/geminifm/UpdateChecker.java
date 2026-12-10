@@ -39,7 +39,7 @@ import java.util.Locale;
 public class UpdateChecker {
 
     static final String VERSION_URL =
-        "https://raw.githubusercontent.com/mohdsah/geminifmv2/main/version.json";
+        "https://github.com/mohdsah/geminifmv2/releases/latest/download/version.json";
 
     private final Activity activity;
     private final Context appContext;

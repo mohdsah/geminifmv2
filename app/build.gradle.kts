@@ -40,8 +40,8 @@ android {
         applicationId = "com.radio.geminifm"
         minSdk = 23
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.3.1" // Kemas kini version.json bila menerbitkan release
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 5
+        versionName = (project.findProperty("vn") as String?) ?: "1.3.1" // CI menetapkan vc/vn secara automatik
 
         vectorDrawables {
             useSupportLibrary = true
