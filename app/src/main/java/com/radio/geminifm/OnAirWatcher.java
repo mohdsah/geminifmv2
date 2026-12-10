@@ -32,7 +32,7 @@ import java.util.concurrent.Executors;
  */
 public final class OnAirWatcher {
 
-    private static final String CHANNEL_ID = "dj_on_air";
+    private static final String CHANNEL_ID = "dj_on_air_v2";
     private static final int NOTIF_ID = 4201;
     private static final long INTERVAL_MS = 30_000L;
     private static final String PREFS = "onair_watcher";
@@ -140,7 +140,12 @@ public final class OnAirWatcher {
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "DJ ON AIR", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "DJ ON AIR", NotificationManager.IMPORTANCE_HIGH);
+            ch.enableVibration(true);
+            ch.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+                    new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             ch.setDescription("Makluman apabila seorang DJ sedang ON AIR");
             nm.createNotificationChannel(ch);
         }
@@ -151,6 +156,8 @@ public final class OnAirWatcher {
                 .setContentTitle("DJ " + name + " Tengah On Air")
                 .setContentText("Jom dengar siaran langsung GeMiniFm sekarang!")
                 .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setContentIntent(pi);
         NotificationManagerCompat.from(c).notify(NOTIF_ID, b.build());
     }
