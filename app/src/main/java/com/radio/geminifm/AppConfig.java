@@ -16,6 +16,10 @@ public final class AppConfig {
     public static final String WHATSAPP = "";     // nombor penuh dengan kod negara, contoh "60123456789"
     public static final String INSTAGRAM = "";    // contoh: "https://instagram.com/geminifm"
 
+    public static final String SUPABASE_URL = "https://gvwxmwhlxfnkgsmkcxmx.supabase.co";
+    /** Kunci awam (publishable) Supabase; selamat dalam app. */
+    public static final String SUPABASE_KEY = "sb_publishable_DgxzsJAnBoB_E-aWcbn64g_L_5I7ViE";
+
     /** URL Cloudflare Worker (tanpa /chat). Dipakai oleh AI dan akaun (/auth/*). */
     public static final String WORKER_URL = "https://geminifm.geminifmr.workers.dev";
 
